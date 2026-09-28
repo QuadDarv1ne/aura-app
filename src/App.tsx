@@ -189,14 +189,6 @@ function App() {
     if (result.error) throw result.error;
   }
 
-  async function handleGoogleAuth() {
-    const { error } = await requireSupabase().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) throw error;
-  }
-
   function toggleCalendarVisibility(id: string) {
     setVisibleCalendarIds((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
@@ -292,7 +284,6 @@ function App() {
     return (
       <AuthPage
         onSubmit={handleAuthSubmit}
-        onGoogleAuth={handleGoogleAuth}
         isDarkMode={isDarkMode}
         onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
         error={authError}

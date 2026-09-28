@@ -20,7 +20,6 @@ type AuthPageProps = {
     password: string;
     mode: AuthMode;
   }) => Promise<void> | void;
-  onGoogleAuth?: () => Promise<void> | void;
   isDarkMode?: boolean;
   onToggleDarkMode?: () => void;
   error?: string | null;
@@ -28,7 +27,6 @@ type AuthPageProps = {
 
 function AuthPage({
   onSubmit,
-  onGoogleAuth,
   isDarkMode = false,
   onToggleDarkMode,
   error,
@@ -62,22 +60,6 @@ function AuthPage({
         submitError instanceof Error
           ? submitError.message
           : "Unable to complete authentication.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleGoogleAuth() {
-    setSubmitting(true);
-    setLocalError(null);
-    try {
-      await onGoogleAuth?.();
-    } catch (authError) {
-      setLocalError(
-        authError instanceof Error
-          ? authError.message
-          : "Unable to continue with Google.",
       );
     } finally {
       setSubmitting(false);
@@ -275,16 +257,6 @@ function AuthPage({
                 Create account
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => void handleGoogleAuth()}
-              disabled={submitting}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
-            >
-              <span className="text-base font-extrabold text-blue-600">G</span>
-              Continue with Google
-            </button>
 
             <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
               <span className="h-px flex-1 bg-slate-200" /> or continue with
