@@ -1,93 +1,35 @@
-# React + TypeScript + Vite
+# Aura
 
-## Supabase setup
+Aura is a calm, practical place to plan your day. Keep tasks, appointments, and imported calendar events together in one workspace, with flexible calendar views and light or dark appearance.
 
-1. In the Supabase dashboard, open **Project Settings > API** and copy the **Project URL** and the public **Publishable key** (or legacy `anon` key).
-2. Create `.env.local` in the project root using `.env.example` as the template:
+Create task lists, set due dates and recurring tasks, manage color-coded calendars, and import events from `.ics` files.
 
-```env
-VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-VITE_SUPABASE_ANON_KEY=your-public-anon-key
-```
+## Screenshots
 
-Never put a `service_role` or secret key in a `VITE_` variable. Vite exposes `VITE_` values to the browser. 3. In **SQL Editor**, open and run [`supabase/schema.sql`](supabase/schema.sql). This creates the four workspace tables, indexes, foreign keys, and Row Level Security policies. 4. In **Authentication > Providers**, enable **Email**. For local development, add `http://localhost:5173/` and `http://127.0.0.1:5173/` under **URL Configuration > Redirect URLs**. Enable Google only after configuring its OAuth client credentials. 5. Start the app with `npm run dev` and create an account. If email confirmation is enabled, confirm the message before signing in.
+![Aura's task and calendar workspace](screenshots/main_page.png)
 
-### Security model
+_The main workspace_
 
-The browser uses only the public Supabase key. Every workspace row stores its `user_id`, and every table has RLS enabled with policies requiring `user_id = auth.uid()`. Tasks and events also verify that their list or calendar belongs to the same authenticated user. Supabase applies these policies to every request, so changing an id in the address bar or manually issuing a REST request cannot read another user's rows.
+![Aura in dark mode](screenshots/dark_mode.png)
 
-Do not disable RLS and do not use the service-role key in this frontend. In production, replace the local development redirect URLs with the deployed HTTPS origin and keep email confirmation enabled.
+_Dark mode_
 
-The app loads workspace data only after Supabase restores a session. User data is no longer stored in shared local storage; only the dark-mode preference remains local.
+![Aura's calendar import dialog](screenshots/import_ics.png)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+_Importing events from an `.ics` file_
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You’ll need [Node.js](https://nodejs.org/) and a Supabase project.
 
-## React Compiler
+1. Install dependencies with `npm install`.
+2. Create `.env.local` in the project root with your Supabase project URL and public key, then run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor. Enable Email sign-in and add `http://localhost:5173/` to the allowed redirect URLs.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+   ```env
+   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-public-key
+   ```
 
-## Expanding the ESLint configuration
+3. Run `npm run dev` and open the local URL printed in the terminal. Create an account or sign in to use your workspace.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
-
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+Never use a service-role key in `.env.local`; `VITE_` values are exposed in the browser. Supabase Row Level Security keeps workspace data scoped to the signed-in user.
